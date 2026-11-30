@@ -1,6 +1,4 @@
-_ref/rules/
-_ref/originals/
-_ref/edgeprof*/
+_ref/
 *.log
 Thumbs.db
 .DS_Store
