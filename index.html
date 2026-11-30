@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>承天之弈 · 卡查与组卡</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="seal">弈</span>
+    <div class="brand-text">
+      <h1>承天之弈</h1>
+      <p>卡查 · 组卡</p>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="主导航">
+    <button class="tab active" data-view="search">卡查</button>
+    <button class="tab" data-view="deck">组卡<span class="tab-badge" id="deckBadge">0</span></button>
+  </nav>
+  <div class="data-note" id="dataNote"></div>
+</header>
+
+<main>
+  <section id="view-search" class="view">
+    <aside class="filters" id="filters">
+      <div class="filters-head">
+        <h2>筛选</h2>
+        <button class="link" id="clearFilters">重置</button>
+      </div>
+      <div class="filter-group" data-group="camp">
+        <h3>势力</h3>
+        <div class="chips"></div>
+      </div>
+      <div class="filter-group" data-group="type">
+        <h3>类型</h3>
+        <div class="chips"></div>
+      </div>
+      <div class="filter-group" data-group="rarity">
+        <h3>稀有度</h3>
+        <div class="chips"></div>
+      </div>
+      <div class="filter-group" data-group="series">
+        <h3>系列</h3>
+        <div class="chips"></div>
+      </div>
+      <div class="filter-group" data-group="subtype">
+        <h3>子类型</h3>
+        <div class="chips"></div>
+      </div>
+      <div class="filter-group" data-group="rest">
+        <h3>休整费用</h3>
+        <div class="chips"></div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="onlyLb">
+        <span>只看有界限突破的牌</span>
+      </label>
+    </aside>
+
+    <div class="search-main">
+      <div class="searchbar">
+        <div class="search-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="搜索武将名、称号、技能文本、卡号…" autocomplete="off">
+        </div>
+        <select id="sort" title="排序">
+          <option value="default">默认排序</option>
+          <option value="name">按名称</option>
+          <option value="rest">按休整费用</option>
+          <option value="rarity">按稀有度</option>
+        </select>
+      </div>
+      <div class="result-meta">
+        <span id="resultCount">—</span>
+        <span class="hint" id="resultHint"></span>
+      </div>
+      <div id="cardGrid" class="card-grid"></div>
+      <div id="emptyState" class="empty" hidden>没有匹配的卡牌，换个关键词试试。</div>
+    </div>
+  </section>
+
+  <section id="view-deck" class="view" hidden>
+    <div class="deck-layout">
+      <aside class="deck-side">
+        <div class="panel">
+          <div class="panel-head"><h2>主帅</h2><button class="link" id="changeCommander">更换</button></div>
+          <div id="commanderSlot" class="commander-slot"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>构筑方式</h2></div>
+          <div class="mode-toggle" id="modeToggle">
+            <button data-mode="single">单势力 <em>5 体力</em></button>
+            <button data-mode="dual">双势力 <em>4 体力</em></button>
+          </div>
+          <div id="secondCampRow" class="second-camp" hidden>
+            <label for="secondCamp">副势力</label>
+            <select id="secondCamp"></select>
+            <p class="hint">最多放入 10 张副势力武将</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>规则校验</h2></div>
+          <div id="validation" class="validation"></div>
+          <p class="hint" style="margin:10px 0 0">禁限牌表与「后援」尚未接入，赛事请以官方公告为准。</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>构成统计</h2></div>
+          <div id="stats" class="stats"></div>
+        </div>
+      </aside>
+
+      <div class="deck-main">
+        <div class="deck-strip">
+          <div class="deck-tabs" id="deckTabs" aria-label="卡组列表"></div>
+          <div class="deck-strip-actions">
+            <button class="ghost" id="newDeckBtn">＋ 新建卡组</button>
+            <button class="ghost" id="exportAllBtn">导出全部</button>
+          </div>
+        </div>
+        <div class="deck-toolbar">
+          <div class="deck-title">
+            <input id="deckName" class="deck-name-input" maxlength="24" aria-label="卡组名称" title="点击修改卡组名" placeholder="卡组名称">
+            <span class="deck-count"><b id="deckTotal">0</b> / 40</span>
+          </div>
+          <div class="deck-actions">
+            <button class="ghost" id="importBtn">导入</button>
+            <button class="ghost" id="exportBtn">导出</button>
+            <button class="ghost" id="shareBtn">分享</button>
+            <button class="ghost" id="duplicateBtn">复制</button>
+            <button class="ghost danger" id="clearBtn">清空</button>
+            <button class="ghost danger" id="deleteDeckBtn">删除卡组</button>
+          </div>
+        </div>
+        <div class="progress"><span id="deckProgress"></span></div>
+        <details class="side-section" id="sideSection">
+          <summary class="side-head">
+            <span class="side-title">后援 <span id="sideTotal">0</span> / 10</span>
+            <span class="side-toggle">展开</span>
+          </summary>
+          <div class="side-body">
+            <button class="ghost" id="addSideBtn">＋ 添加后援</button>
+            <div id="sideList" class="deck-list side-list"></div>
+          </div>
+        </details>
+        <div id="deckList" class="deck-list"></div>
+        <div id="deckEmpty" class="empty" hidden>
+          <p>军营还是空的。</p>
+          <p class="hint">先选主帅，再添加 40 张武将牌。</p>
+        </div>
+        <button class="primary add-cards" id="addCardsBtn">＋ 添加武将</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="detailModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel detail-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="commanderModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel wide" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="modal-head">
+      <h2>选择主帅</h2>
+      <input id="commanderSearch" type="search" placeholder="搜索主帅…">
+    </div>
+    <div id="commanderGrid" class="commander-grid"></div>
+  </div>
+</div>
+
+<div class="modal" id="pickerModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel wide" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="modal-head">
+      <h2>添加武将</h2>
+      <input id="pickerSearch" type="search" placeholder="搜索武将…">
+    </div>
+    <div class="picker-bar">
+      <div class="chips" id="pickerCamps"></div>
+      <select id="pickerRest">
+        <option value="">全部费用</option>
+        <option value="0">休整 0</option>
+        <option value="1">休整 1</option>
+        <option value="2">休整 2</option>
+        <option value="3">休整 3</option>
+      </select>
+    </div>
+    <div id="pickerGrid" class="card-grid compact"></div>
+  </div>
+</div>
+
+<div class="modal" id="importModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="modal-head"><h2>导入卡组</h2></div>
+    <p class="hint">粘贴单个卡组或「导出全部」的 JSON，或选择文件。导入会作为一个新卡组加入，不会覆盖现有卡组。</p>
+    <textarea id="importText" rows="10" spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="ghost" id="importFileBtn">选择文件</button>
+      <button class="primary" id="importConfirm">导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer class="site-foot">
+  数据来自「三国集卡」小程序承天之弈图鉴，共 420 张牌 / 524 个版本，更新于 2026-11-25。
+  卡牌文字与卡图版权归游卡所有，本页仅供个人查询与组卡练习。
+</footer>
+
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

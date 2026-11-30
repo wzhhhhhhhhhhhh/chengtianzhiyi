@@ -1,0 +1,2 @@
+@echo off
+start "" "file:///C:/Projects/1125%E6%89%BF%E5%A4%A9%E4%B9%8B%E5%A5%95/index.html?view=deck&d=eyJ2ZXJzaW9uIjoyLCJ0eXBlIjoiZGVjayIsImlkIjoiZGVja190MV93dV95aW5nbGl1IiwibmFtZSI6IlQx5ZC0LeW9sea1ge%2B8iOWkp%2BWtmeadg%2B%2B8iSIsImNvbW1hbmRlciI6MjA3LCJtb2RlIjoic2luZ2xlIiwic2Vjb25kQ2FtcCI6IiIsIml0ZW1zIjp7IjE1MCI6MywiMTM2IjozLCIxMzciOjMsIjE0MSI6MiwiNDM3IjoyLCIxMzEiOjMsIjQyMCI6MywiMTAxIjozLCIxMjIiOjMsIjQzOCI6MiwiMTQ1IjozLCIxMjYiOjMsIjQyMyI6MywiNDQ4IjozLCIxMjAiOjF9LCJzaWRlYm9hcmQiOnsiMTQzIjoyLCIxMjUiOjMsIjQ0NiI6MywiNDQ5IjoyfX0%3D"

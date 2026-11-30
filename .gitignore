@@ -1,0 +1,6 @@
+_ref/rules/
+_ref/originals/
+_ref/edgeprof*/
+*.log
+Thumbs.db
+.DS_Store
