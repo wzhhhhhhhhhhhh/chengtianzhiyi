@@ -331,6 +331,45 @@ select:focus{border-color:var(--gold-dim)}
 .side-empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:12px;text-align:center}
 .deck-row-actions{display:flex;align-items:center;gap:10px}
 
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px;margin-bottom:18px}
+.deck-card{
+  position:relative;background:var(--panel);border:1px solid var(--line-soft);
+  border-radius:10px;overflow:hidden;cursor:pointer;
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.deck-card:hover{transform:translateY(-2px);border-color:var(--gold-dim);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.deck-card.illegal{border-color:rgba(192,106,95,.6);background:rgba(192,106,95,.06)}
+.dc-img{position:relative;aspect-ratio:366/513;background:#0a0c10;overflow:hidden}
+.dc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.dc-start{
+  position:absolute;left:8px;bottom:8px;z-index:2;
+  font-size:10px;letter-spacing:.08em;color:#0d1a12;
+  background:linear-gradient(145deg,#9fd0b4,#5b9b74);
+  border-radius:4px;padding:2px 6px;font-weight:700;
+}
+.dc-info{padding:8px 9px 9px}
+.dc-info h4{
+  margin:0;font-family:var(--serif);font-size:15px;letter-spacing:.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dc-info p{
+  margin:1px 0 0;color:var(--muted);font-size:10.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;
+}
+.dc-controls{display:flex;align-items:center;gap:6px;margin-top:6px}
+.dc-controls button{
+  width:24px;height:24px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text-dim);font-size:14px;line-height:1;
+}
+.dc-controls button:hover{border-color:var(--gold-dim);color:var(--gold-2)}
+.dc-controls b{min-width:18px;text-align:center;color:var(--gold-2);font-weight:600;font-size:13px}
+.dc-controls .dc-remove{margin-left:auto;border-color:transparent;color:var(--muted);font-size:15px}
+.dc-controls .dc-remove:hover{border-color:var(--red);color:var(--red)}
+.side-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-bottom:0}
+.side-grid .dc-info h4{font-size:14px}
+.side-grid .dc-start{display:none}
+.side-empty{grid-column:1/-1;padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:12px;text-align:center}
+
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px}
 .modal-backdrop{position:absolute;inset:0;background:rgba(4,6,9,.74);backdrop-filter:blur(4px)}

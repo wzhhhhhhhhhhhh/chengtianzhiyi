@@ -447,6 +447,33 @@
     $("#stats").innerHTML = blocks.length ? blocks.join("") : `<p class="hint">还没有卡牌。</p>`;
   }
 
+  function deckCardTile(c, qty, target, cmd, allowed) {
+    const bad = cmd && !allowed.has(c.camp);
+    const start = target === "main" && cmd && c.type === 2 && c.name === cmd.name;
+    const side = target === "side";
+    const qAttr = side ? "data-side-qty" : "data-qty";
+    const rAttr = side ? "data-side-remove" : "data-remove";
+    return `<article class="deck-card ${bad ? "illegal" : ""}" data-card="${c.id}" tabindex="0">
+      <div class="dc-img">
+        <img src="${esc(thumb(c.image, 300))}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(c.imageRemote || c.image)}'">
+        <span class="badge-camp camp-${esc(c.camp)}">${esc(c.camp)}</span>
+        <span class="badge-rest">休整 ${c.rest}</span>
+        ${start ? '<span class="dc-start">起始</span>' : ""}
+        ${c.isLimitBreak ? '<span class="badge-lb">界限突破</span>' : ""}
+      </div>
+      <div class="dc-info">
+        <h4>${esc(c.name)}</h4>
+        <p>${esc(c.title || "—")}${bad ? " · 势力不符" : ""}</p>
+        <div class="dc-controls">
+          <button ${qAttr}="dec" data-id="${c.id}" aria-label="减少">−</button>
+          <b>${qty}</b>
+          <button ${qAttr}="inc" data-id="${c.id}" aria-label="增加">＋</button>
+          <button class="dc-remove" ${rAttr}="${c.id}" title="移除" aria-label="移除">×</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
   function renderDeckList() {
     const v = validate();
     const cmd = v.cmd;
@@ -458,30 +485,7 @@
       $("#deckEmpty").hidden = false;
     } else {
       $("#deckEmpty").hidden = true;
-      list.innerHTML = entries.map(({ card: c, qty }) => {
-        const bad = cmd && !allowed.has(c.camp);
-        const start = cmd && c.type === 2 && c.name === cmd.name;
-        return `<div class="deck-row ${bad ? "illegal" : ""}">
-          <img src="${esc(thumb(c.image, 120))}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(c.imageRemote || c.image)}'">
-          <div class="dr-main">
-            <h3>${esc(c.name)}
-              <span class="tag">${esc(c.camp)}</span>
-              <span class="tag">休整 ${c.rest}</span>
-              ${start ? '<span class="tag start">起始武将</span>' : ""}
-              ${c.isLimitBreak ? '<span class="tag">界限突破</span>' : ""}
-            </h3>
-            <p>${esc(c.title || "—")}${bad ? " · 不符合当前势力" : ""}</p>
-          </div>
-          <div class="deck-row-actions">
-            <div class="qty">
-              <button data-qty="dec" data-id="${c.id}" aria-label="减少">−</button>
-              <b>${qty}</b>
-              <button data-qty="inc" data-id="${c.id}" aria-label="增加">＋</button>
-            </div>
-            <button class="link" data-remove="${c.id}">移除</button>
-          </div>
-        </div>`;
-      }).join("");
+      list.innerHTML = entries.map(({ card: c, qty }) => deckCardTile(c, qty, "main", cmd, allowed)).join("");
     }
     const total = deckCount();
     $("#deckTotal").textContent = total;
@@ -510,27 +514,7 @@
     if (!entries.length) {
       list.innerHTML = `<div class="side-empty">后援为空（可选，最多 10 张）</div>`;
     } else {
-      list.innerHTML = entries.map(({ card: c, qty }) => {
-        const bad = cmd && !allowed.has(c.camp);
-        return `<div class="deck-row ${bad ? "illegal" : ""}">
-          <img src="${esc(thumb(c.image, 120))}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(c.imageRemote || c.image)}'">
-          <div class="dr-main">
-            <h3>${esc(c.name)}
-              <span class="tag">${esc(c.camp)}</span>
-              <span class="tag">休整 ${c.rest}</span>
-            </h3>
-            <p>${esc(c.title || "—")}${bad ? " · 不符合当前势力" : ""}</p>
-          </div>
-          <div class="deck-row-actions">
-            <div class="qty">
-              <button data-side-qty="dec" data-id="${c.id}" aria-label="减少">−</button>
-              <b>${qty}</b>
-              <button data-side-qty="inc" data-id="${c.id}" aria-label="增加">＋</button>
-            </div>
-            <button class="link" data-side-remove="${c.id}">移除</button>
-          </div>
-        </div>`;
-      }).join("");
+      list.innerHTML = entries.map(({ card: c, qty }) => deckCardTile(c, qty, "side", cmd, allowed)).join("");
     }
     $("#sideTotal").textContent = sideCount();
   }
@@ -1019,13 +1003,27 @@
       const q = e.target.closest("[data-qty]");
       if (q) { changeQty(Number(q.dataset.id), q.dataset.qty === "inc" ? 1 : -1); return; }
       const rm = e.target.closest("[data-remove]");
-      if (rm) removeCard(Number(rm.dataset.remove));
+      if (rm) { removeCard(Number(rm.dataset.remove)); return; }
+      const card = e.target.closest(".deck-card");
+      if (card) openDetail(Number(card.dataset.card));
+    });
+    $("#deckList").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const card = e.target.closest(".deck-card");
+      if (card) openDetail(Number(card.dataset.card));
     });
     $("#sideList").addEventListener("click", (e) => {
       const q = e.target.closest("[data-side-qty]");
       if (q) { changeQty(Number(q.dataset.id), q.dataset.sideQty === "inc" ? 1 : -1, "side"); return; }
       const rm = e.target.closest("[data-side-remove]");
-      if (rm) removeCard(Number(rm.dataset.sideRemove), "side");
+      if (rm) { removeCard(Number(rm.dataset.sideRemove), "side"); return; }
+      const card = e.target.closest(".deck-card");
+      if (card) openDetail(Number(card.dataset.card));
+    });
+    $("#sideList").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const card = e.target.closest(".deck-card");
+      if (card) openDetail(Number(card.dataset.card));
     });
 
     $("#addCardsBtn").addEventListener("click", () => openPicker("main"));
