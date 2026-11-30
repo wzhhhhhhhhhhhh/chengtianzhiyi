@@ -32,7 +32,8 @@
 - **卡图已本地化**：
   - `assets/cards/thumb/`：300px WebP，用于卡查网格、组卡列表、主帅头像（约 12.7MB）；
   - `assets/cards/full/`：原尺寸 WebP，用于卡牌详情大图（约 27.5MB）；
-  - 数据里的 `image` / `imageFull` 是本地路径，`imageRemote` 保留官方 CDN 地址作为回退。
+  - 数据里的 `image` / `imageFull` 是本地路径，`imageRemote` 保留官方 CDN 地址作为回退；
+  - 页面显示时统一裁掉卡图最外圈 12px，避免扫描件自带的白边；卡框视觉上会窄一点。
 - **卡组库**保存在浏览器 `localStorage` 的 `cty_library_v2` 键中；旧版单卡组数据 `cty_deck_v1` 会在首次打开时自动迁移：有主帅时命名为「曹操卡组」这类名字，没有主帅时叫「我的卡组」。
 
 ### 重新抓取
