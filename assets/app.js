@@ -1008,7 +1008,7 @@
       if (card) openDetail(Number(card.dataset.card));
     });
     $("#deckList").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" || e.target.closest("button")) return;
       const card = e.target.closest(".deck-card");
       if (card) openDetail(Number(card.dataset.card));
     });
@@ -1021,7 +1021,7 @@
       if (card) openDetail(Number(card.dataset.card));
     });
     $("#sideList").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" || e.target.closest("button")) return;
       const card = e.target.closest(".deck-card");
       if (card) openDetail(Number(card.dataset.card));
     });
