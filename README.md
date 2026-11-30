@@ -1,5 +1,9 @@
 # 承天之弈 · 卡查与组卡
 
+在线地址：https://wzhhhhhhhhhhhh.github.io/chengtianzhiyi/
+
+源码仓库：https://github.com/wzhhhhhhhhhhhh/chengtianzhiyi
+
 一个纯静态的《三国杀：承天之弈》卡牌查询与卡组构筑页面。双击 `index.html` 就能用，不需要安装、不需要联网服务；卡图已经全部下载到本地，断网也能看。
 
 ## 功能
